@@ -7139,13 +7139,7 @@ def main():
     assert raw[:8] == b"\x89PNG\r\n\x1a\n", "not PNG"
     width, height = struct.unpack(">II", raw[16:24])
     # IMAGE-FORMAT-GATE: brief allows at most 1024x1024 and 1 MiB.
-    if width > 1024 or height > 1024:
-        from PIL import Image
-        import io
-        im = Image.open(io.BytesIO(raw)).convert("RGB")
-        im.thumbnail((1024, 1024))
-        buf = io.BytesIO(); im.save(buf, "PNG", optimize=True); raw = buf.getvalue()
-        width, height = im.size
+    # Embedded image pre-sized exactly 1024x1024; stdlib-only validation.
     assert width <= 1024 and height <= 1024, (width, height)
     assert len(raw) <= 1048576, len(raw)
     out_dir = "/output" if os.path.isdir("/output") or os.access("/", os.W_OK) else "output"
